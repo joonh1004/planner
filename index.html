@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>우리 학교 수행평가 플래너</title>
+  <style>
+    :root{
+      --bg:#f6f8fb;
+      --card:#ffffff;
+      --line:#e5e7eb;
+      --text:#111827;
+      --sub:#6b7280;
+      --blue:#2563eb;
+      --blue-soft:#dbeafe;
+      --green-soft:#dcfce7;
+      --green:#166534;
+      --yellow-soft:#fef3c7;
+      --yellow:#92400e;
+      --red-soft:#fee2e2;
+      --red:#991b1b;
+      --shadow:0 10px 25px rgba(15,23,42,.07);
+      --radius:20px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Arial, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    .wrap{
+      max-width:1180px;
+      margin:0 auto;
+      padding:24px;
+    }
+    .hero{
+      display:grid;
+      grid-template-columns:1.6fr 1fr;
+      gap:18px;
+      margin-bottom:18px;
+    }
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:22px;
+      border:1px solid rgba(229,231,235,.7);
+    }
+    h1,h2,h3,p{margin:0}
+    h1{
+      font-size:34px;
+      line-height:1.2;
+      margin-bottom:10px;
+    }
+    .desc{
+      color:var(--sub);
+      line-height:1.7;
+    }
+    .badges{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:16px;
+    }
+    .badge{
+      background:#eef2ff;
+      color:#3730a3;
+      padding:8px 12px;
+      border-radius:999px;
+      font-size:13px;
+      font-weight:700;
+    }
+    .stats{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-top:10px;
+    }
+    .stat{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:16px;
+    }
+    .stat .label{
+      color:var(--sub);
+      font-size:13px;
+    }
+    .stat .num{
+      font-size:28px;
+      font-weight:800;
+      margin-top:8px;
+    }
+    .banner{
+      display:none;
+      margin-bottom:18px;
+      background:#eff6ff;
+      color:#1d4ed8;
+      border:1px solid #bfdbfe;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 380px 1fr;
+      gap:18px;
+      margin-bottom:18px;
+    }
+    label{
+      display:block;
+      font-size:14px;
+      font-weight:700;
+      margin-bottom:8px;
+    }
+    input, select, textarea{
+      width:100%;
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:14px;
+      padding:12px 14px;
+      font-size:14px;
+      outline:none;
+    }
+    input:focus, select:focus, textarea:focus{
+      border-color:#93c5fd;
+      box-shadow:0 0 0 4px rgba(147,197,253,.25);
+    }
+    textarea{min-height:76px; resize:vertical;}
+    .row{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+    .btns{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;}
+    button{
+      border:0;
+      background:var(--blue);
+      color:#fff;
+      border-radius:14px;
+      padding:12px 16px;
+      font-weight:700;
+      cursor:pointer;
+    }
+    button.secondary{
+      background:#fff;
+      color:#111827;
+      border:1px solid var(--line);
+    }
+    .mini{
+      margin-top:16px;
+      background:#f8fafc;
+      border:1px solid var(--line);
+      padding:14px;
+      border-radius:16px;
+      color:#475569;
+      line-height:1.7;
+      font-size:14px;
+    }
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:center;
+      margin-bottom:14px;
+      flex-wrap:wrap;
+    }
+    .filters{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .filters input{
+      width:240px;
+    }
+    .tabs{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .tab{
+      background:#eef2f7;
+      color:#334155;
+      border-radius:12px;
+      padding:10px 14px;
+      border:0;
+    }
+    .tab.active{
+      background:#dbeafe;
+      color:#1d4ed8;
+    }
+    .list{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .item{
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px;
+      background:#fff;
+    }
+    .item-top{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:flex-start;
+      flex-wrap:wrap;
+    }
+    .chips{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .chip{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      font-weight:700;
+      background:#f1f5f9;
+      color:#334155;
+    }
+    .chip.status-blue{background:var(--blue-soft); color:#1d4ed8;}
+    .chip.status-green{background:var(--green-soft); color:var(--green);}
+    .chip.status-yellow{background:var(--yellow-soft); color:var(--yellow);}
+    .chip.status-red{background:var(--red-soft); color:var(--red);}
+    .meta{
+      color:var(--sub);
+      font-size:13px;
+      line-height:1.7;
+      margin-top:8px;
+    }
+    .memo{
+      margin-top:10px;
+      font-size:14px;
+      color:#475569;
+      line-height:1.7;
+    }
+    .actions{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .actions button{
+      padding:10px 12px;
+      border-radius:12px;
+      font-size:13px;
+    }
+    .calendar{
+      display:grid;
+      grid-template-columns:repeat(3, 1fr);
+      gap:12px;
+    }
+    .cal-item{
+      border:1px solid var(--line);
+      border-radius:18px;
+      background:#f8fafc;
+      padding:16px;
+    }
+    .muted{color:var(--sub)}
+        .empty{
+      padding:28px;
+      text-align:center;
+      color:var(--sub);
+      border:1px dashed var(--line);
+      border-radius:18px;
+      background:#fff;
+    }
+    @media (max-width: 980px){
+      .hero,.grid,.footer-grid{grid-template-columns:1fr;}
+      .calendar{grid-template-columns:1fr 1fr;}
+    }
+    @media (max-width: 640px){
+      .wrap{padding:14px}
+      h1{font-size:28px}
+      .row,.calendar{grid-template-columns:1fr}
+      .filters input{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="card">
+        <h1>우리 학교 수행평가 플래너</h1>
+        <p class="desc">
+          수행평가 제목과 날짜를 입력하면 일정이 자동으로 정리되고, 마감이 가까워질수록 더 빠르게 확인할 수 있는 학교용 일정 관리 서비스입니다.
+          바쁜 학교생활 속에서도 중요한 수행평가를 놓치지 않도록 도와줍니다.
+        </p>
+        <div class="badges">
+          <span class="badge">일정 관리</span>
+          <span class="badge">D-day 확인</span>
+          <span class="badge">브라우저 알림</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:22px; margin-bottom:10px;">빠른 현황</h3>
+        <p class="desc">지금 챙겨야 할 수행평가를 한눈에 볼 수 있습니다.</p>
+        <div class="stats">
+          <div class="stat"><div class="label">전체 일정</div><div class="num" id="stat-total">0</div></div>
+          <div class="stat"><div class="label">완료</div><div class="num" id="stat-done">0</div></div>
+          <div class="stat"><div class="label">급한 일정</div><div class="num" id="stat-urgent">0</div></div>
+          <div class="stat"><div class="label">기한 지남</div><div class="num" id="stat-late">0</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card banner" id="banner"></div>
+
+    <div class="grid">
+      <div class="card">
+        <h3 style="font-size:22px; margin-bottom:8px;">수행평가 추가</h3>
+        <p class="desc" style="margin-bottom:18px;">학생이 직접 제목과 날짜를 입력하면 바로 일정에 반영됩니다.</p>
+
+        <div style="margin-bottom:14px;">
+          <label for="title">수행평가 제목</label>
+          <input id="title" placeholder="예: 국어 발표 수행평가" />
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="subject">과목</label>
+            <select id="subject">
+              <option>국어</option>
+              <option>수학</option>
+              <option selected>영어</option>
+              <option>통합사회</option>
+              <option>통합과학</option>
+              <option>한국사</option>
+              <option>정보</option>
+              <option>기타</option>
+            </select>
+          </div>
+          <div>
+            <label for="dueDate">마감 날짜</label>
+            <input id="dueDate" type="date" />
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <label for="memo">메모</label>
+          <textarea id="memo" placeholder="범위, 준비물, 발표 주제 등"></textarea>
+        </div>
+
+        <div class="btns">
+          <button id="addBtn">일정 추가하기</button>
+          <button class="secondary" id="notifyBtn">알림 켜기</button>
+          <button class="secondary" id="resetBtn">예시 데이터 복원</button>
+        </div>
+
+        <div class="mini">
+          <strong>이용 안내</strong><br/>
+          수행평가 제목과 날짜를 입력하면 목록에 자동으로 정리됩니다. 완료한 일정은 체크해서 따로 관리할 수 있습니다.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="topbar">
+          <div class="tabs">
+            <button class="tab active" data-view="list">목록</button>
+            <button class="tab" data-view="calendar">캘린더형</button>
+          </div>
+          <div class="filters">
+            <input id="search" placeholder="제목, 과목, 메모 검색" />
+            <select id="filter">
+              <option value="all">전체</option>
+              <option value="urgent">급한 일정</option>
+              <option value="upcoming">예정 일정</option>
+              <option value="late">기한 지남</option>
+              <option value="done">완료</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="listView" class="list"></div>
+        <div id="calendarView" class="calendar" style="display:none;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = "semicolon-school-planner-html-v1";
+    const seedData = [
+      { id: 1, title: "영어 단어 암기 수행평가", subject: "영어", dueDate: "2026-03-16", memo: "교과서 단어 1~3과 범위", completed: false },
+      { id: 2, title: "통합사회 발표 자료 제출", subject: "통합사회", dueDate: "2026-03-12", memo: "산업화와 디지털 전환 조사", completed: false },
+      { id: 3, title: "정보 Python 기초 퀴즈", subject: "정보", dueDate: "2026-03-20", memo: "조건문, 반복문 복습", completed: false }
+    ];
+
+    let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || seedData.slice();
+    let currentView = "list";
+
+    const $ = (id) => document.getElementById(id);
+
+    function showBanner(text, isError=false){
+      const banner = $("banner");
+      banner.style.display = "block";
+      banner.textContent = text;
+      banner.style.background = isError ? "#fef2f2" : "#eff6ff";
+      banner.style.color = isError ? "#b91c1c" : "#1d4ed8";
+      banner.style.borderColor = isError ? "#fecaca" : "#bfdbfe";
+    }
+
+    function save(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function formatDate(dateStr){
+      const d = new Date(dateStr + "T00:00:00");
+      return `${d.getMonth()+1}월 ${d.getDate()}일`;
+    }
+
+    function daysLeft(dateStr){
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const due = new Date(dateStr + "T00:00:00");
+      return Math.ceil((due - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function statusObj(item){
+      if(item.completed) return {label:"완료", cls:"status-green"};
+      const left = daysLeft(item.dueDate);
+      if(left < 0) return {label:"마감 지남", cls:"status-red"};
+      if(left === 0) return {label:"오늘 마감", cls:"status-yellow"};
+      if(left <= 3) return {label:`D-${left}`, cls:"status-yellow"};
+      return {label:`D-${left}`, cls:"status-blue"};
+    }
+
+    function notifyText(item){
+      const left = daysLeft(item.dueDate);
+      if(item.completed) return "완료된 수행평가입니다.";
+      if(left < 0) return `${item.title} 제출일이 지났습니다.`;
+      if(left === 0) return `오늘은 ${item.title} 마감일입니다.`;
+      if(left === 1) return `내일은 ${item.title} 마감일입니다.`;
+      return `${item.title} 마감까지 ${left}일 남았습니다.`;
+    }
+
+    function filteredItems(){
+      const search = $("search").value.trim().toLowerCase();
+      const filter = $("filter").value;
+      return items.filter(item => {
+        const left = daysLeft(item.dueDate);
+        const matchesSearch = `${item.title} ${item.subject} ${item.memo}`.toLowerCase().includes(search);
+        const matchesFilter =
+          filter === "all" ||
+          (filter === "urgent" && !item.completed && left >= 0 && left <= 3) ||
+          (filter === "upcoming" && !item.completed && left > 3) ||
+          (filter === "late" && !item.completed && left < 0) ||
+          (filter === "done" && item.completed);
+        return matchesSearch && matchesFilter;
+      }).sort((a,b) => a.dueDate.localeCompare(b.dueDate));
+    }
+
+    function updateStats(){
+      $("stat-total").textContent = items.length;
+      $("stat-done").textContent = items.filter(i => i.completed).length;
+      $("stat-urgent").textContent = items.filter(i => !i.completed && daysLeft(i.dueDate) >= 0 && daysLeft(i.dueDate) <= 3).length;
+      $("stat-late").textContent = items.filter(i => !i.completed && daysLeft(i.dueDate) < 0).length;
+    }
+
+    function renderList(){
+      const target = $("listView");
+      const data = filteredItems();
+      if(!data.length){
+        target.innerHTML = `<div class="empty">아직 표시할 수행평가가 없습니다.</div>`;
+        return;
+      }
+      target.innerHTML = data.map(item => {
+        const s = statusObj(item);
+        return `
+          <div class="item">
+            <div class="item-top">
+              <div style="flex:1; min-width:240px;">
+                <div class="chips">
+                  <span class="chip">${item.subject}</span>
+                  <span class="chip ${s.cls}">${s.label}</span>
+                </div>
+                <h3 style="font-size:20px;">${item.title}</h3>
+                <div class="meta">${formatDate(item.dueDate)} · ${notifyText(item)}</div>
+                ${item.memo ? `<div class="memo">${item.memo}</div>` : ``}
+              </div>
+              <div class="actions">
+                <button class="secondary" onclick="toggleDone(${item.id})">${item.completed ? "완료 해제" : "완료 체크"}</button>
+                <button onclick="removeItem(${item.id})">삭제</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCalendar(){
+      const target = $("calendarView");
+      const data = filteredItems();
+      if(!data.length){
+        target.innerHTML = `<div class="empty" style="grid-column:1/-1;">아직 표시할 수행평가가 없습니다.</div>`;
+        return;
+      }
+      target.innerHTML = data.map(item => {
+        const s = statusObj(item);
+        return `
+          <div class="cal-item">
+            <div class="chips">
+              <span class="chip">${item.subject}</span>
+              <span class="chip ${s.cls}">${s.label}</span>
+            </div>
+            <div class="muted">${formatDate(item.dueDate)}</div>
+            <h3 style="margin-top:8px; font-size:18px; line-height:1.5;">${item.title}</h3>
+            ${item.memo ? `<div class="memo">${item.memo}</div>` : ``}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function render(){
+      updateStats();
+      renderList();
+      renderCalendar();
+      $("listView").style.display = currentView === "list" ? "flex" : "none";
+      $("calendarView").style.display = currentView === "calendar" ? "grid" : "none";
+      document.querySelectorAll(".tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === currentView);
+      });
+      save();
+    }
+
+    function addItem(){
+      const title = $("title").value.trim();
+      const subject = $("subject").value;
+      const dueDate = $("dueDate").value;
+      const memo = $("memo").value.trim();
+
+      if(!title || !dueDate){
+        showBanner("수행평가 제목과 날짜를 입력해 주세요.", true);
+        return;
+      }
+
+      items.push({
+        id: Date.now(),
+        title, subject, dueDate, memo,
+        completed:false
+      });
+
+      $("title").value = "";
+      $("subject").value = "영어";
+      $("dueDate").value = "";
+      $("memo").value = "";
+      showBanner("수행평가가 플래너에 추가되었습니다.");
+      render();
+    }
+
+    function toggleDone(id){
+      items = items.map(item => item.id === id ? {...item, completed: !item.completed} : item);
+      render();
+    }
+
+    function removeItem(id){
+      items = items.filter(item => item.id !== id);
+      showBanner("선택한 일정이 삭제되었습니다.");
+      render();
+    }
+
+    async function enableNotifications(){
+      if(!("Notification" in window)){
+        showBanner("이 브라우저는 알림 기능을 지원하지 않습니다.", true);
+        return;
+      }
+      const permission = await Notification.requestPermission();
+      if(permission !== "granted"){
+        showBanner("알림 권한이 허용되지 않았습니다.", true);
+        return;
+      }
+      const urgent = items.find(item => !item.completed && daysLeft(item.dueDate) >= 0 && daysLeft(item.dueDate) <= 2);
+      showBanner("브라우저 알림이 켜졌습니다. 급한 일정이 있으면 알려드립니다.");
+      if(urgent){
+        const n = new Notification("수행평가 알림", { body: notifyText(urgent) });
+        setTimeout(() => n.close(), 3500);
+      }
+    }
+
+    function resetData(){
+      items = seedData.slice();
+      showBanner("예시 데이터가 다시 불러와졌습니다.");
+      render();
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentView = btn.dataset.view;
+        render();
+      });
+    });
+
+    $("addBtn").addEventListener("click", addItem);
+    $("notifyBtn").addEventListener("click", enableNotifications);
+    $("resetBtn").addEventListener("click", resetData);
+    $("search").addEventListener("input", render);
+    $("filter").addEventListener("change", render);
+
+    window.toggleDone = toggleDone;
+    window.removeItem = removeItem;
+
+    render();
+  </script>
+</body>
+</html>
