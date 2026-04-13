@@ -599,8 +599,9 @@
 
 ```
 <div class="login-form" id="email-form">
-  <input type="email"    id="inp-email" placeholder="이메일" autocomplete="email" />
-  <input type="password" id="inp-pw"    placeholder="비밀번호" autocomplete="current-password" />
+  <input type="text"     id="inp-email" placeholder="아이디 (영문·숫자·_만 가능)" autocomplete="username"
+         oninput="this.value=this.value.replace(/[^a-zA-Z0-9_]/g,'')" maxlength="20" />
+  <input type="password" id="inp-pw"    placeholder="비밀번호 (6자 이상)" autocomplete="current-password" />
   <div class="login-error" id="login-error"></div>
   <button class="btn-primary" onclick="emailLogin()">로그인</button>
   <button class="btn-primary" id="register-btn" style="background:#34d399;display:none" onclick="emailRegister()">회원가입</button>
@@ -758,7 +759,8 @@ auth.onAuthStateChanged(user => {
     currentUid = user.uid;
     document.getElementById('login-screen').style.display  = 'none';
     document.getElementById('app-screen').style.display    = 'block';
-    document.getElementById('user-email-label').textContent = user.email || user.displayName || '';
+    document.getElementById('user-email-label').textContent =
+      user.displayName || (user.email ? user.email.replace('@plannr.app','') : '');
     startListen();
   } else {
     if (unsubscribe) { unsubscribe(); unsubscribe = null; }
@@ -768,21 +770,29 @@ auth.onAuthStateChanged(user => {
   }
 });
 
+// 아이디 → 내부 이메일 변환 (Firebase Auth는 이메일 필수)
+function toEmail(username) {
+  return username.toLowerCase() + '@plannr.app';
+}
+
 function googleLogin() {
   const provider = new firebase.auth.GoogleAuthProvider();
   auth.signInWithPopup(provider).catch(e => showError(e.message));
 }
 
 function emailLogin() {
-  const email = document.getElementById('inp-email').value.trim();
-  const pw    = document.getElementById('inp-pw').value;
-  auth.signInWithEmailAndPassword(email, pw).catch(e => showError(e.message));
+  const username = document.getElementById('inp-email').value.trim();
+  const pw       = document.getElementById('inp-pw').value;
+  if (!username) { showError('아이디를 입력해주세요'); return; }
+  auth.signInWithEmailAndPassword(toEmail(username), pw).catch(e => showError(e.message));
 }
 
 function emailRegister() {
-  const email = document.getElementById('inp-email').value.trim();
-  const pw    = document.getElementById('inp-pw').value;
-  auth.createUserWithEmailAndPassword(email, pw).catch(e => showError(e.message));
+  const username = document.getElementById('inp-email').value.trim();
+  const pw       = document.getElementById('inp-pw').value;
+  if (!username) { showError('아이디를 입력해주세요'); return; }
+  if (username.length < 2) { showError('아이디는 2자 이상이에요'); return; }
+  auth.createUserWithEmailAndPassword(toEmail(username), pw).catch(e => showError(e.message));
 }
 
 function logout() {
@@ -798,11 +808,12 @@ function toggleMode() {
 function showError(msg) {
   const el = document.getElementById('login-error');
   const map = {
-    'auth/user-not-found':  '존재하지 않는 계정이에요',
-    'auth/wrong-password':  '비밀번호가 틀렸어요',
-    'auth/invalid-email':   '이메일 형식을 확인해주세요',
-    'auth/weak-password':   '비밀번호는 6자 이상이에요',
-    'auth/email-already-in-use': '이미 사용 중인 이메일이에요',
+    'auth/user-not-found':       '존재하지 않는 아이디예요',
+    'auth/wrong-password':       '비밀번호가 틀렸어요',
+    'auth/invalid-credential':   '아이디 또는 비밀번호가 틀렸어요',
+    'auth/invalid-email':        '아이디 형식을 확인해주세요',
+    'auth/weak-password':        '비밀번호는 6자 이상이에요',
+    'auth/email-already-in-use': '이미 사용 중인 아이디예요',
   };
   el.textContent = Object.entries(map).find(([k])=>msg.includes(k))?.[1] || msg;
 }
